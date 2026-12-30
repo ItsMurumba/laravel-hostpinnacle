@@ -56,6 +56,7 @@ Http\Resources\HostpinnacleAccountResource
 ## Conventions
 
 - **PSR-2** coding style (per `Contribution.md`).
+- **No AI attribution**: no `Co-Authored-By`, session link or "Generated with" line in commits or pull requests, and never an AI tool as a commit's author. `.github/workflows/authorship.yml` checks it.
 - **Pest**, not raw PHPUnit classes: `test('description', function () { ... });` + `expect()`. See any file under `tests/Unit/Hostpinnacle/` for the pattern.
 - **`Illuminate\Support\Facades\Http`** for all outbound API calls — not Guzzle directly, even though Guzzle is a transitive dependency (via `illuminate/http`). Don't add `guzzlehttp/guzzle` back as a direct dependency; it was removed as dead weight (nothing in `src/` used it directly).
 - **Config-driven feature flags with defaults inline**: every `config('hostpinnacle.saas.x', $default)` call repeats the same default as `config/hostpinnacle.php`. If you add a new SaaS config key, follow this pattern rather than assuming the config array is fully populated — see "Testing gotchas" below for why.
