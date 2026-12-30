@@ -63,5 +63,29 @@ See [Config reference](/reference/config) for the full list. Key options:
 ## Security (SaaS)
 
 - Use **HTTPS** in production so credentials are not sent in clear text.
-- Passwords are always stored encrypted (`HostpinnacleAccount` casts `password` as `encrypted`).
-- Do not log credentials; the package masks `api_key` in API responses and never returns `password`.
+- API keys and passwords are stored encrypted with your `APP_KEY`. Keep that key safe: without it, they can't be read.
+- `api_key` and `password` are left out when a `HostpinnacleAccount` is turned into an array or JSON. The package's own API responses show a masked `api_key` and never return `password`.
+- Do not log credentials.
+
+## Upgrading: encrypted API keys
+
+Earlier versions stored `api_key` as plain text. A new migration widens the column and encrypts the rows you already have.
+
+1. Back up the `hostpinnacle_accounts` table.
+2. On Laravel 10 or older, run `composer require doctrine/dbal`. Laravel needs it to change a column.
+3. Update the package.
+4. If `saas.enabled` is off but you use the table, publish the new migration: `php artisan vendor:publish --tag=hostpinnacle-migrations`. When `saas.enabled` is on, it is loaded for you.
+5. Run `php artisan migrate` as part of the same deploy.
+6. Run `php artisan queue:restart`. Workers still running the old code can't read encrypted keys.
+
+Sending keeps working between steps 3 and 5, because a key that is still plain is used as it is. Avoid saving accounts in that time: an encrypted key may not fit the old column.
+
+Check your own code for these changes:
+
+- `$account->api_key` still gives the plain key, but `toArray()` and `toJson()` no longer include it. If you need it there, call `$account->makeVisible('api_key')`.
+- `where('api_key', ...)` no longer finds a row, and `DB::table(...)` gives the encrypted value.
+- If you added an index on `api_key`, drop it before migrating.
+
+To go back to an older version, roll back this migration first, while the new version is still installed. It puts the plain keys back.
+
+Old backups still hold plain keys. Delete them, or create new API keys, if that worries you.

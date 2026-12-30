@@ -35,7 +35,8 @@ Facades\Hostpinnacle       Static facade. Hostpinnacle::sendQuickSMS(...) uses t
                            Hostpinnacle::for($account)->sendQuickSMS(...) is the SaaS multi-account entry point.
 
 Models\HostpinnacleAccount SaaS storage: one row per tenant's credentials. ->toCredentials() bridges to
-                           HostpinnacleCredentials. Table name, owner column name/type all come from config
+                           HostpinnacleCredentials. api_key and password are encrypted and hidden from
+                           array/JSON output. A plain api_key from an older version can still be read. Table name, owner column name/type all come from config
                            (see below) — set before running the migration, not after.
 
 Http\Controllers\HostpinnacleAccountController
