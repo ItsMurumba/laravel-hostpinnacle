@@ -17,7 +17,12 @@ Full usage docs live in `docs/` (VitePress site); package/contribution rules are
 Hostpinnacle              SMS client: sendQuickSMS, sendGroupSMS, file-upload SMS, scheduled variants.
                            Built from HostpinnacleCredentials; uses Illuminate's Http facade to call the API.
                            Account-administration domains hang off accessors, e.g. ->schedule(): Api\ScheduleClient
+                           and ->reports(): Api\ReportsClient (delivery status)
                            (see docs/contributing/api-coverage-roadmap.md for the full planned set).
+
+SendResult                 Read-only outcome of a send: accepted, refused or unknown. ::attempt(callable) wraps
+                           any send* call and turns a timeout into unknown; ::fromResponse() reads a response.
+                           The send* methods themselves still return the raw response.
 
 Api\BaseApiClient          Shared request boilerplate for the Api\* clients: userid/password/output=json
                            defaults, apikey header, Http::asForm()->post(). One subclass per domain
@@ -35,7 +40,8 @@ Facades\Hostpinnacle       Static facade. Hostpinnacle::sendQuickSMS(...) uses t
                            Hostpinnacle::for($account)->sendQuickSMS(...) is the SaaS multi-account entry point.
 
 Models\HostpinnacleAccount SaaS storage: one row per tenant's credentials. ->toCredentials() bridges to
-                           HostpinnacleCredentials. Table name, owner column name/type all come from config
+                           HostpinnacleCredentials. api_key and password are encrypted and hidden from
+                           array/JSON output. A plain api_key from an older version can still be read. Table name, owner column name/type all come from config
                            (see below) — set before running the migration, not after.
 
 Http\Controllers\HostpinnacleAccountController

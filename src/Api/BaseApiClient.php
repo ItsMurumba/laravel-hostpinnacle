@@ -9,7 +9,7 @@ use Itsmurumba\Hostpinnacle\HostpinnacleCredentials;
 /**
  * Shared request boilerplate for the account-administration API clients
  * (Schedule, SenderId, Template, Draft, Webhook, Account, Password, ApiKey,
- * ContactGroup, Contact). Mirrors Hostpinnacle::formattedSmsData()'s
+ * ContactGroup, Contact, Reports). Mirrors Hostpinnacle::formattedSmsData()'s
  * userid/password/output=json + apikey header pattern.
  */
 abstract class BaseApiClient
@@ -22,6 +22,17 @@ abstract class BaseApiClient
     {
         $this->credentials = $credentials;
         $this->baseUrl = $credentials->getBaseUrl() ?? Config::get('hostpinnacle.baseUrl');
+    }
+
+    /**
+     * Start a request with the configured time limits (seconds).
+     *
+     * @return \Illuminate\Http\Client\PendingRequest
+     */
+    private function request()
+    {
+        return Http::timeout(Config::get('hostpinnacle.timeout', 30))
+            ->connectTimeout(Config::get('hostpinnacle.connectTimeout', 10));
     }
 
     /**
@@ -38,7 +49,7 @@ abstract class BaseApiClient
             'output' => 'json',
         ], $data);
 
-        return Http::asForm()->withHeaders([
+        return $this->request()->asForm()->withHeaders([
             'apikey' => $this->credentials->getApiKey(),
             'cache-control' => 'no-cache',
         ])->post($this->baseUrl . $endpoint, $payload);
@@ -58,7 +69,7 @@ abstract class BaseApiClient
             'output' => 'json',
         ], $query);
 
-        return Http::withHeaders([
+        return $this->request()->withHeaders([
             'apikey' => $this->credentials->getApiKey(),
             'cache-control' => 'no-cache',
         ])->get($this->baseUrl . $endpoint, $payload);

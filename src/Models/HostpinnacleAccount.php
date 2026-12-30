@@ -2,6 +2,7 @@
 
 namespace Itsmurumba\Hostpinnacle\Models;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Itsmurumba\Hostpinnacle\HostpinnacleCredentials;
@@ -26,11 +27,13 @@ class HostpinnacleAccount extends Model
 
     /** @var array<string, string> */
     protected $casts = [
+        'api_key' => 'encrypted',
         'password' => 'encrypted',
     ];
 
     /** @var array<int, string> */
     protected $hidden = [
+        'api_key',
         'password',
     ];
 
@@ -60,6 +63,29 @@ class HostpinnacleAccount extends Model
         $model = config('hostpinnacle.saas.owner_model', 'App\\Models\\User');
 
         return $this->belongsTo($model, $key);
+    }
+
+    /**
+     * Decrypt a stored value. A value saved before encryption was added is returned as it is, so
+     * sending works until the migration has run. An encrypted value that can't be read still throws.
+     *
+     * @param  string  $value
+     * @return mixed
+     * @throws DecryptException
+     */
+    public function fromEncryptedString($value)
+    {
+        try {
+            return parent::fromEncryptedString($value);
+        } catch (DecryptException $e) {
+            $payload = json_decode(base64_decode($value), true);
+
+            if (is_array($payload) && isset($payload['iv'], $payload['value'])) {
+                throw $e;
+            }
+
+            return $value;
+        }
     }
 
     /**

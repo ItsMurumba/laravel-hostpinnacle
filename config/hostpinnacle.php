@@ -53,6 +53,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Time Limits
+    |--------------------------------------------------------------------------
+    |
+    | Seconds to wait for the whole request, and for the connection alone.
+    | After a timeout the outcome of a send is unknown: do not send it again
+    | without checking.
+    |
+    */
+    'timeout' => env('HOSTPINNACLE_TIMEOUT', 30),
+    'connectTimeout' => env('HOSTPINNACLE_CONNECT_TIMEOUT', 10),
+
+    /*
+    |--------------------------------------------------------------------------
     | SaaS / Multi-Account
     |--------------------------------------------------------------------------
     |

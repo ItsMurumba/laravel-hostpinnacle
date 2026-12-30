@@ -12,6 +12,19 @@
 | `password` | `HOSTPINNACLE_LOGIN_PASSWORD` | Password for Hostpinnacle Portal |
 | `baseUrl` | `HOSTPINNACLE_BASE_URL` | Base URL for Hostpinnacle API |
 
+## Time limits
+
+Used for sending and for every account-administration client, in single-account and SaaS mode.
+
+| Key | Env | Default | Description |
+|-----|-----|---------|-------------|
+| `timeout` | `HOSTPINNACLE_TIMEOUT` | `30` | Seconds to wait for the whole request |
+| `connectTimeout` | `HOSTPINNACLE_CONNECT_TIMEOUT` | `10` | Seconds to wait for the connection |
+
+An older published config without these keys keeps working with the defaults. The limits replace any
+`timeout` or `connect_timeout` your app sets with `Http::globalOptions()`.
+See [what to do after a timeout](/guide/usage#after-a-timeout).
+
 ## SaaS (`saas` array)
 
 ::: warning Table and owner column
