@@ -1,0 +1,20 @@
+name: authorship
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  no-ai-attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      # A squash merge copies authors and trailers from every commit, so one is enough to reach develop.
+      - name: Refuse commits that credit an AI tool
+        run: .github/scripts/check-authorship.sh "${{ github.event.pull_request.base.sha }}"
