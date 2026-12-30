@@ -110,6 +110,50 @@ $response = $this->hostpinnacle->sendMobileAndMessageFileScheduledSMS($data);
 
 All `send*` methods return an `Illuminate\Http\Client\Response`; use `$response->successful()` or `$response->json()` as needed. So does every method below.
 
+## Did the send work?
+
+Hostpinnacle can answer with HTTP 200 and still refuse a message, so `$response->successful()` is
+not enough. `SendResult` reads the reply for you. It works with every `send*` method:
+
+```php
+use Itsmurumba\Hostpinnacle\SendResult;
+
+$result = SendResult::attempt(fn () => $this->hostpinnacle->sendQuickSMS($data));
+
+if ($result->accepted()) {
+    $id = $result->transactionId(); // keep this
+} elseif ($result->refused()) {
+    $why = $result->reason(); // not sent
+} else {
+    // $result->unknown(): it may or may not have been sent
+}
+```
+
+If you already have a response, use `SendResult::fromResponse($response)`.
+
+| Outcome | When |
+|---------|------|
+| `accepted()` | The reply has `status` = `success`. The message may not have reached the phone yet. |
+| `refused()` | The reply has `status` = `error`, `fail` or `failed`. |
+| `unknown()` | Timeout, lost connection, HTTP 5xx, an empty or unreadable reply, or a `status` not listed here. |
+
+### After a timeout
+
+A timeout does not mean that the message failed. Hostpinnacle may have accepted it before the
+connection was lost, and sending again can deliver, and charge for, the same SMS twice.
+
+- Record the send as unknown, not as failed. The package never sends again by itself.
+- Check the sent messages in the Hostpinnacle portal before you send again.
+- For a login code, let the person ask for a new one.
+- Without `SendResult::attempt()`, a timeout throws `Illuminate\Http\Client\ConnectionException`. In
+  a queued job, that makes Laravel run the job, and the send, again if it has tries left.
+
+Do not count on `duplicatecheck`, which the package always sends as `true`, to stop a second SMS.
+Hostpinnacle's API collection describes it only as "Remove duplicates", which seems to mean repeated
+numbers within one send. Whether it also covers a repeated send, and for how long, is not confirmed.
+
+You can change the time limits in the [config](/reference/config#time-limits).
+
 ## Account administration
 
 Beyond sending SMS, `Hostpinnacle` exposes one accessor per account-administration domain.

@@ -205,6 +205,17 @@ class Hostpinnacle
     }
 
     /**
+     * Start a request with the configured time limits (seconds).
+     *
+     * @return \Illuminate\Http\Client\PendingRequest
+     */
+    private function request()
+    {
+        return Http::timeout(Config::get('hostpinnacle.timeout', 30))
+            ->connectTimeout(Config::get('hostpinnacle.connectTimeout', 10));
+    }
+
+    /**
      * Send quick SMS in batches (single or comma-separated mobiles). Country code required for international.
      * Pass trackLink/smartLinkTitle to enable link tracking (smartlink) on links in the message.
      *
@@ -230,7 +241,7 @@ class Hostpinnacle
             $data['smartLinkTitle'] ?? null
         );
 
-        return Http::asForm()->withHeaders([
+        return $this->request()->asForm()->withHeaders([
             'apikey' => $this->apiKey,
             'cache-control' => 'no-cache'
         ])->post(
@@ -254,7 +265,7 @@ class Hostpinnacle
 
         $payload = $this->formattedSmsData('quick', $data['msg'], 'text', $data['mobile'], null, null, $data['scheduledTime']);
 
-        return Http::asForm()->withHeaders([
+        return $this->request()->asForm()->withHeaders([
             'apikey' => $this->apiKey,
             'cache-control' => 'no-cache'
         ])->post(
@@ -289,7 +300,7 @@ class Hostpinnacle
             $data['smartLinkTitle'] ?? null
         );
 
-        return Http::asForm()->withHeaders([
+        return $this->request()->asForm()->withHeaders([
             'apikey' => $this->apiKey,
             'cache-control' => 'no-cache'
         ])->post(
@@ -313,7 +324,7 @@ class Hostpinnacle
 
         $payload = $this->formattedSmsData('group', $data['msg'], 'text', null, $data['groupIds'], null, $data['scheduledTime']);
 
-        return Http::asForm()->withHeaders([
+        return $this->request()->asForm()->withHeaders([
             'apikey' => $this->apiKey,
             'cache-control' => 'no-cache'
         ])->post(
@@ -350,7 +361,7 @@ class Hostpinnacle
 
         $extension = $data['file']->getClientOriginalExtension();
 
-        return Http::withHeaders([
+        return $this->request()->withHeaders([
             'apikey' => $this->apiKey,
         ])->attach(
             'file',
@@ -379,7 +390,7 @@ class Hostpinnacle
 
         $extension = $data['file']->getClientOriginalExtension();
 
-        return Http::withHeaders([
+        return $this->request()->withHeaders([
             'apikey' => $this->apiKey,
         ])->attach(
             'file',
@@ -408,7 +419,7 @@ class Hostpinnacle
 
         $extension = $data['file']->getClientOriginalExtension();
 
-        return Http::withHeaders([
+        return $this->request()->withHeaders([
             'apikey' => $this->apiKey,
         ])->attach(
             'file',
@@ -437,7 +448,7 @@ class Hostpinnacle
 
         $extension = $data['file']->getClientOriginalExtension();
 
-        return Http::withHeaders([
+        return $this->request()->withHeaders([
             'apikey' => $this->apiKey,
         ])->attach(
             'file',

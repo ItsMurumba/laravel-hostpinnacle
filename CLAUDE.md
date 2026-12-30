@@ -19,6 +19,10 @@ Hostpinnacle              SMS client: sendQuickSMS, sendGroupSMS, file-upload SM
                            Account-administration domains hang off accessors, e.g. ->schedule(): Api\ScheduleClient
                            (see docs/contributing/api-coverage-roadmap.md for the full planned set).
 
+SendResult                 Read-only outcome of a send: accepted, refused or unknown. ::attempt(callable) wraps
+                           any send* call and turns a timeout into unknown; ::fromResponse() reads a response.
+                           The send* methods themselves still return the raw response.
+
 Api\BaseApiClient          Shared request boilerplate for the Api\* clients: userid/password/output=json
                            defaults, apikey header, Http::asForm()->post(). One subclass per domain
                            (Api\ScheduleClient is the first); each built from the same HostpinnacleCredentials
