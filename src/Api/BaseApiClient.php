@@ -9,7 +9,7 @@ use Itsmurumba\Hostpinnacle\HostpinnacleCredentials;
 /**
  * Shared request boilerplate for the account-administration API clients
  * (Schedule, SenderId, Template, Draft, Webhook, Account, Password, ApiKey,
- * ContactGroup, Contact). Mirrors Hostpinnacle::formattedSmsData()'s
+ * ContactGroup, Contact, Reports). Mirrors Hostpinnacle::formattedSmsData()'s
  * userid/password/output=json + apikey header pattern.
  */
 abstract class BaseApiClient

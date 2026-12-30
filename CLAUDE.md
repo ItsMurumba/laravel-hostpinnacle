@@ -17,6 +17,7 @@ Full usage docs live in `docs/` (VitePress site); package/contribution rules are
 Hostpinnacle              SMS client: sendQuickSMS, sendGroupSMS, file-upload SMS, scheduled variants.
                            Built from HostpinnacleCredentials; uses Illuminate's Http facade to call the API.
                            Account-administration domains hang off accessors, e.g. ->schedule(): Api\ScheduleClient
+                           and ->reports(): Api\ReportsClient (delivery status)
                            (see docs/contributing/api-coverage-roadmap.md for the full planned set).
 
 Api\BaseApiClient          Shared request boilerplate for the Api\* clients: userid/password/output=json

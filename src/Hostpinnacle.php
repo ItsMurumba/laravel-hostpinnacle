@@ -158,6 +158,16 @@ class Hostpinnacle
     }
 
     /**
+     * Access the Reports API (delivery status of a sent message).
+     *
+     * @return \Itsmurumba\Hostpinnacle\Api\ReportsClient
+     */
+    public function reports(): Api\ReportsClient
+    {
+        return new Api\ReportsClient($this->credentials);
+    }
+
+    /**
      * Build the payload array for Send SMS Batch, Group, or File requests.
      *
      * @param  string|null  $contacts
