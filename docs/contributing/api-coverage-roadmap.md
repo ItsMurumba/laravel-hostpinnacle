@@ -32,6 +32,12 @@ the order it'll ship in.
 | API Key | Create / Read / Update / Delete | ✅ `Hostpinnacle::apiKeys()->create()/read()/update()/delete()` |
 | Contact Group | Create / Read / Update / Delete | ✅ `Hostpinnacle::contactGroups()->create()/read()/update()/delete()` |
 | Contact | Create / Upload / Read / Update / Delete | ✅ `Hostpinnacle::contacts()->create()/upload()/read()/update()/delete()` |
+| Reports | Read delivery status | ✅ `Hostpinnacle::reports()->status()` |
+
+**Reports source:** the Postman collection has no reports requests. `/reports/status` follows an
+app that already uses it, and the [same endpoint](https://www.smsgatewaycenter.com/developer-api/check-mis-by-transaction-id/)
+in the public docs of SMS Gateway Center, whose API has the same paths and field names. It has not
+been checked against Hostpinnacle's own documentation or a real message.
 
 **Out of scope for now:** the Postman *environment* references an `OTP_SERVER`, but the
 collection has no OTP requests in it. Nothing to implement against until there's a spec.
@@ -59,6 +65,7 @@ Hostpinnacle                          (unchanged: sendQuickSMS, sendGroupSMS, et
   ->apiKeys(): Api\ApiKeyClient
   ->contactGroups(): Api\ContactGroupClient      // not Api\GroupClient — avoid confusion
   ->contacts(): Api\ContactClient                // with sendGroupSMS's "group" (SMS recipients)
+  ->reports(): Api\ReportsClient
 
 Api\BaseApiClient (abstract)          shared request boilerplate: Http::asForm(),
   ├─ ScheduleClient                   apikey header, userid/password/output=json defaults
@@ -70,7 +77,8 @@ Api\BaseApiClient (abstract)          shared request boilerplate: Http::asForm()
   ├─ PasswordClient
   ├─ ApiKeyClient
   ├─ ContactGroupClient
-  └─ ContactClient
+  ├─ ContactClient
+  └─ ReportsClient
 ```
 
 Each accessor builds its client from the same `HostpinnacleCredentials` already resolved on

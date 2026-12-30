@@ -270,3 +270,38 @@ $response = $this->hostpinnacle->contacts()->update([
 
 $response = $this->hostpinnacle->contacts()->delete(['id' => '4,5,1']);
 ```
+
+### 14. Delivery reports
+
+When Hostpinnacle accepts a message, that doesn't mean it reached the phone. Keep the
+`transactionId` and the time of the send, then ask for the report:
+
+```php
+$sentAt = now();
+$transactionId = $this->hostpinnacle->sendQuickSMS($data)->json('transactionId');
+
+// Later
+$response = $this->hostpinnacle->reports()->status($transactionId, $sentAt);
+
+$status = $response->json('response.report_statusList.0.status.Status');
+$cause = $response->json('response.report_statusList.0.status.Cause');
+
+if ($status === 'DELIVERED') {
+    // It reached the phone
+} elseif ($status === 'FAILED') {
+    // It did not; $cause says why
+} else {
+    // Not known yet: no report, or another status. Ask again later.
+}
+```
+
+`report_statusList` has one entry per phone number, so go through the whole list if you sent to
+several. The dates asked for run from the day before the send to the day after, which covers a
+message sent close to midnight.
+
+This works for a stored account too: `Hostpinnacle::for($account)->reports()->status(...)`.
+
+::: warning Check it with a real message first
+The endpoint and its reply have not been confirmed against Hostpinnacle's own documentation. Send
+yourself one SMS and read its report before you rely on this.
+:::
